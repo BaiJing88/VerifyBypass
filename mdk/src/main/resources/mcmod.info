@@ -1,0 +1,16 @@
+[
+{
+  "modid": "verifybypass",
+  "name": "Verify Bypass",
+  "description": "Auto captcha solver for AdventureWorld mod using OCR API",
+  "version": "1.1.1",
+  "mcversion": "1.12.2",
+  "url": "",
+  "updateUrl": "",
+  "authorList": ["VerifyBypass"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": ["adventureworld"]
+}
+]

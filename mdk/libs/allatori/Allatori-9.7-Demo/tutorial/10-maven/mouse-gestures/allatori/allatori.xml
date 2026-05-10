@@ -1,0 +1,15 @@
+<config>
+    <!-- Maven properties could be used in Allatori configuration file. -->
+    <input>
+        <jar in="${project.build.finalName}.jar" out="${project.build.finalName}-obfuscated.jar"/>
+    </input>
+
+    <keep-names>
+        <class access="protected+">
+            <field access="protected+"/>
+            <method access="protected+"/>
+        </class>
+    </keep-names>
+
+    <property name="log-file" value="log.xml"/>
+</config>

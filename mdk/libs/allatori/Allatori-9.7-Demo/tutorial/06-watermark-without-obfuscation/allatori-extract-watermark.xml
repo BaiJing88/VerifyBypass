@@ -1,0 +1,9 @@
+<config>
+    <!-- Both jars are needed to successfully extract the watermark. -->
+    <input>
+        <jar in="marked-mousegestures-1.2.jar"/>
+        <jar in="marked-mousegestures-test.jar"/>
+    </input>
+
+    <watermark key="secure-key-to-extract-watermark"/>
+</config>

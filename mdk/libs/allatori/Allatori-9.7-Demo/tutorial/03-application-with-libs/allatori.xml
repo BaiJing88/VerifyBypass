@@ -1,0 +1,16 @@
+<config>
+    <input>
+        <jar in="mousegestures-test.jar" out="obf-mousegestures-test.jar"/>
+    </input>
+
+    <!-- Using mousegestures-1.2.jar as a 3rd party library. It wouldn't be obfuscated. -->
+    <classpath>
+        <jar name="mousegestures-1.2.jar"/>
+    </classpath>
+
+    <keep-names>
+        <class template="class *.TestFrame"/>
+    </keep-names>
+
+    <property name="log-file" value="allatori-log.xml"/>
+</config>

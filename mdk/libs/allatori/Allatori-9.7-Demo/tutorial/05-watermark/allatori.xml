@@ -1,0 +1,14 @@
+<config>
+    <input>
+        <jar in="mousegestures-1.2.jar" out="obf-mousegestures-1.2.jar"/>
+        <jar in="mousegestures-test.jar" out="obf-mousegestures-test.jar"/>
+    </input>
+
+    <keep-names>
+        <class template="class *.TestFrame"/>
+    </keep-names>
+
+    <property name="log-file" value="allatori-log.xml"/>
+
+    <watermark key="secure-key-to-extract-watermark" value="Customer: John Smith; Date: xx.yy.zzzz"/>
+</config>

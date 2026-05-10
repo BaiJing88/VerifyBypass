@@ -1,0 +1,106 @@
+// https://allatori.com/doc.html#android-studio
+
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.allatori.allatorigroovy'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.allatori.allatorigroovy"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildFeatures {
+        viewBinding true
+    }
+
+    //
+    // Allatori for applications
+    //
+    applicationVariants.all { variant ->
+        variant.javaCompileProvider.get().doLast {
+            runAllatori(variant)
+        }
+    }
+
+    //
+    // Allatori for libraries
+    //
+/*
+    libraryVariants.all { variant ->
+        variant.javaCompileProvider.get().doLast {
+            runAllatori(variant)
+        }
+    }
+*/
+}
+
+dependencies {
+
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.10.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
+    implementation 'androidx.navigation:navigation-fragment:2.7.5'
+    implementation 'androidx.navigation:navigation-ui:2.7.5'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}
+
+
+def runAllatori(variant) {
+    println "Path to allatori.jar should be $rootDir/allatori/allatori.jar"
+    println "Path to allatori.xml configuration file should be $projectDir/allatori.xml"
+
+    String classesRoot = variant.javaCompileProvider.get().destinationDirectory.get()
+    String kotlinRoot = "${buildDir}/tmp/kotlin-classes/${variant.name}"
+
+    copy {
+        from "$projectDir/allatori.xml"
+        into "$classesRoot/../"
+        expand(classesRoot: classesRoot,
+                kotlinRoot: kotlinRoot,
+                androidJar: "${android.sdkDirectory}/platforms/${android.compileSdkVersion}/android.jar",
+                classpathJars: variant.javaCompileProvider.get().classpath.asPath,
+                logFile: 'allatori-log.xml')
+        rename('allatori.xml', 'allatori-expanded.xml')
+    }
+
+    new File("$classesRoot-obfuscated").deleteDir()
+    // Kotlin support
+    new File("$kotlinRoot-obfuscated").deleteDir()
+
+    javaexec {
+        mainClass = 'com.allatori.Obfuscate'
+        classpath = files("$rootDir/allatori/allatori.jar")
+        args "$classesRoot/../allatori-expanded.xml"
+    }
+
+    new File(classesRoot).deleteDir()
+    new File("$classesRoot-obfuscated").renameTo(new File(classesRoot))
+    // Kotlin support
+    if (new File("$kotlinRoot-obfuscated").exists()) {
+        new File(kotlinRoot).deleteDir()
+        new File("$kotlinRoot-obfuscated").renameTo(new File(kotlinRoot))
+    }
+}

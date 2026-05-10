@@ -1,0 +1,225 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        // ProGuard replaced by Allatori (see 'allatori' task below)
+    }
+}
+        
+apply plugin: 'net.minecraftforge.gradle'
+// Only edit below this line, the above code adds and enables the necessary things for Forge to be setup.
+apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
+
+version = '1.1.1'
+group = 'com.example.verifybypass'
+archivesBaseName = 'VerifyBypass'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+compileJava.options.encoding = 'UTF-8'
+
+minecraft {
+    // The mappings can be changed at any time, and must be in the following format.
+    // snapshot_YYYYMMDD   Snapshot are built nightly.
+    // stable_#            Stables are built at the discretion of the MCP team.
+    // Use non-default mappings at your own risk. they may not always work.
+    // Simply re-run your setup task after changing the mappings to update your workspace.
+    //mappings channel: 'snapshot', version: '20171003-1.12'
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
+    
+    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    // Default run configurations.
+    // These can be tweaked, removed, or duplicated as needed.
+    runs {
+        client {
+            workingDirectory project.file('run')
+
+            // Recommended logging data for a userdev environment
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+
+            // Recommended logging level for the console
+            property 'forge.logging.console.level', 'debug'
+        }
+
+        server {
+
+            // Recommended logging data for a userdev environment
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+
+            // Recommended logging level for the console
+            property 'forge.logging.console.level', 'debug'
+        }
+    }
+}
+
+dependencies {
+    // Specify the version of Minecraft to use, If this is any group other then 'net.minecraft' it is assumed
+    // that the dep is a ForgeGradle 'patcher' dependency. And it's patches will be applied.
+    // The userdev artifact is a special name and will get all sorts of transformations applied to it.
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+
+    // You may put jars on which you depend on in ./libs or you may define them like so..
+    // compile "some.group:artifact:version:classifier"
+    // compile "some.group:artifact:version"
+
+    // Real examples
+    // compile 'com.mod-buildcraft:buildcraft:6.0.8:dev'  // adds buildcraft to the dev env
+    // compile 'com.googlecode.efficient-java-matrix-library:ejml:0.24' // adds ejml to the dev env
+
+    // The 'provided' configuration is for optional dependencies that exist at compile-time but might not at runtime.
+    // provided 'com.mod-buildcraft:buildcraft:6.0.8:dev'
+
+    // These dependencies get remapped to your current MCP mappings
+    // deobf 'com.mod-buildcraft:buildcraft:6.0.8:dev'
+
+    // For more info...
+    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
+    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+
+}
+
+// Example for how to get properties into the manifest for reading by the runtime..
+jar {
+    manifest {
+        attributes([
+            "Specification-Title": "verifybypass",
+            "Specification-Vendor": "verifybypass",
+            "Specification-Version": "1",
+            "Implementation-Title": project.name,
+            "Implementation-Version": "${version}",
+            "Implementation-Vendor" :"verifybypass",
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+// Example configuration to allow publishing using the maven-publish task
+// This is the preferred method to reobfuscate your jar file
+jar.finalizedBy('reobfJar')
+// However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing
+//publish.dependsOn('reobfJar')
+
+// Allatori obfuscation task (replaces ProGuard)
+task allatori(type: JavaExec, dependsOn: 'reobfJar') {
+    group = 'build'
+    description = 'Obfuscates the reobfuscated JAR using Allatori'
+
+    def allatoriJar = file('libs/allatori/Allatori-9.7-Demo/lib/allatori.jar')
+    if (!allatoriJar.exists()) {
+        throw new GradleException("Allatori not found at ${allatoriJar}. Please download Allatori trial from https://allatori.com/downloads/Allatori-9.7-Demo.zip")
+    }
+
+    // Generate expanded config with variable substitution
+    doFirst {
+        copy {
+            from 'allatori.xml'
+            into buildDir
+            expand(
+                inputJar: jar.archivePath,
+                outputJar: "${buildDir}/libs/${jar.baseName}-${jar.version}-obf.jar",
+                logFile: 'allatori-log.xml',
+                javaHome: System.getProperty('java.home')
+            )
+            rename('allatori.xml', 'allatori-expanded.xml')
+        }
+    }
+
+    classpath = files(allatoriJar)
+    main = 'com.allatori.Obfuscate'
+    args "${buildDir}/allatori-expanded.xml"
+}
+
+// Auto-discover all NetEase mods directories and deploy
+task deployAll(dependsOn: 'allatori') {
+    doFirst {
+        def baseDir = file('C:/Users/Administrator/Desktop/750/Fantnel.win.x64/fantnel/.game_cache/Game')
+        def targetDirs = []
+
+        // 必须部署的精确路径（自动创建目录）
+        def mustDeployDirs = [
+            file('C:/Users/Administrator/Desktop/750/Fantnel.win.x64/fantnel/.game_cache/Game/4624172676215685077/.minecraft/mods')
+        ]
+        mustDeployDirs.each { dir ->
+            if (!dir.exists()) {
+                dir.mkdirs()
+            }
+            targetDirs << dir
+        }
+
+        if (baseDir.exists()) {
+            // Game/xxx/.minecraft/mods
+            baseDir.eachDir { accountDir ->
+                def modsDir = file("${accountDir}/.minecraft/mods")
+                if (modsDir.exists()) {
+                    targetDirs << modsDir
+                }
+            }
+            // Game/Runtime/xxx-xxx/.minecraft/mods
+            def runtimeRoot = file("${baseDir}/Runtime")
+            if (runtimeRoot.exists()) {
+                runtimeRoot.eachDir { rtDir ->
+                    def rtMods = file("${rtDir}/.minecraft/mods")
+                    if (rtMods.exists()) {
+                        targetDirs << rtMods
+                    }
+                }
+            }
+        }
+        // Deduplicate and copy to each
+        targetDirs.unique().each { dir ->
+            copy {
+                from "${buildDir}/libs/${jar.baseName}-${jar.version}-obf.jar"
+                into dir
+                rename { "${jar.baseName}-${jar.version}.jar" }
+            }
+            println "Deployed to: ${dir}"
+        }
+        // Standard .minecraft/mods (HMCL / PCL2 / Official Launcher)
+        def standardPaths = [
+            file(System.getenv('APPDATA') + '/.minecraft/mods'),
+            file(System.getProperty('user.home') + '/.minecraft/mods')
+        ]
+        standardPaths.each { dir ->
+            if (dir.exists()) {
+                copy {
+                    from "${buildDir}/libs/${jar.baseName}-${jar.version}-obf.jar"
+                    into dir
+                    rename { "${jar.baseName}-${jar.version}.jar" }
+                }
+                println "Deployed to: ${dir}"
+            }
+        }
+        // Desktop
+        copy {
+            from "${buildDir}/libs/${jar.baseName}-${jar.version}-obf.jar"
+            into 'C:/Users/Administrator/Desktop'
+            rename { "${jar.baseName}-${jar.version}.jar" }
+        }
+        println "Deployed to: Desktop"
+    }
+}
+
+afterEvaluate {
+    tasks.reobfJar.finalizedBy(allatori)
+    tasks.allatori.finalizedBy(deployAll)
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifact jar
+        }
+    }
+    repositories {
+        maven {
+            url "file:///${project.projectDir}/mcmodsrepo"
+        }
+    }
+}
+
+

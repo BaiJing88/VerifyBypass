@@ -1,0 +1,13 @@
+<config>
+    <input>
+        <jar in="mousegestures-1.2.jar" out="obf-mousegestures-1.2.jar"/>
+        <jar in="mousegestures-test.jar" out="obf-mousegestures-test.jar"/>
+    </input>
+
+    <!-- Keeping just the name of the main class. -->
+    <keep-names>
+        <class template="class *.TestFrame"/>
+    </keep-names>
+
+    <property name="log-file" value="allatori-log.xml"/>
+</config>

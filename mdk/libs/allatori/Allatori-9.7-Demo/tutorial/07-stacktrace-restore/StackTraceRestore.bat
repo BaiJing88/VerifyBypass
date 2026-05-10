@@ -1,0 +1,1 @@
+java -Xms128m -Xmx512m -cp ..\..\lib\allatori.jar com.allatori.StackTrace2 allatori-log.xml stacktrace.txt stacktrace-restored.txt

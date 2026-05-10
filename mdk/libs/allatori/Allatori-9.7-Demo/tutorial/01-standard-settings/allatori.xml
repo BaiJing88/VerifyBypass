@@ -1,0 +1,17 @@
+<config>
+    <input>
+        <jar in="mousegestures-1.2.jar" out="obf-mousegestures-1.2.jar"/>
+        <jar in="mousegestures-test.jar" out="obf-mousegestures-test.jar"/>
+    </input>
+
+    <!-- Keeping names of all public and protected classes, methods and fields. -->
+    <keep-names>
+        <class access="protected+">
+            <field access="protected+"/>
+            <method access="protected+"/>
+        </class>
+    </keep-names>
+
+    <!-- Create obfuscation log file. It contains renaming mapping and is needed to restore stack traces. -->
+    <property name="log-file" value="allatori-log.xml"/>
+</config>

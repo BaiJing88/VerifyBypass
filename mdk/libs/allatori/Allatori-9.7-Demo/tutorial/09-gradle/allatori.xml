@@ -1,0 +1,18 @@
+<config>
+    <input>
+        <jar in="${inputJar}" out="${outputJar}"/>
+    </input>
+
+    <classpath>
+        <jar name="${classpathJars}"/>
+    </classpath>
+
+    <keep-names>
+        <class access="protected+">
+            <field access="protected+"/>
+            <method access="protected+"/>
+        </class>
+    </keep-names>
+
+    <property name="log-file" value="${logFile}"/>
+</config>

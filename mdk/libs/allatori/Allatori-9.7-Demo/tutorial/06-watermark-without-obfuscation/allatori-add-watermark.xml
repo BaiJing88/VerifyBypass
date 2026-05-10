@@ -1,0 +1,8 @@
+<config>
+    <input>
+        <jar in="mousegestures-1.2.jar" out="marked-mousegestures-1.2.jar"/>
+        <jar in="mousegestures-test.jar" out="marked-mousegestures-test.jar"/>
+    </input>
+
+    <watermark key="secure-key-to-extract-watermark" value="Customer: John Smith; Date: xx.yy.zzzz"/>
+</config>

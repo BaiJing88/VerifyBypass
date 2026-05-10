@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <input>
+        <jar in="${inputJar}" out="${outputJar}"/>
+    </input>
+
+    <!-- Minimal classpath: Allatori needs rt.jar for core Java class resolution.
+         Minecraft/Forge classes are ignored via ignore-classes, so full classpath
+         is not necessary and speeds up obfuscation significantly. -->
+    <classpath>
+        <jar name="${javaHome}/lib/rt.jar"/>
+    </classpath>
+
+    <!--
+        Keep rules for Forge 1.12.2 compatibility.
+        Forge uses reflection to discover mods, event handlers, and commands.
+        We preserve public class/method names as entry points, but obfuscate
+        fields, private methods, and non-public classes.
+    -->
+    <keep-names>
+        <class access="public">
+            <method access="public"/>
+        </class>
+    </keep-names>
+
+    <!-- Ignore external libraries (do not obfuscate) -->
+    <ignore-classes>
+        <class template="class net.minecraft.**"/>
+        <class template="class net.minecraftforge.**"/>
+        <class template="class org.lwjgl.**"/>
+        <class template="class com.google.gson.**"/>
+        <class template="class javax.crypto.**"/>
+        <class template="class java.security.**"/>
+        <class template="class org.apache.**"/>
+        <class template="class com.mojang.**"/>
+        <class template="class io.netty.**"/>
+        <class template="class com.google.common.**"/>
+        <class template="class it.unimi.dsi.fastutil.**"/>
+    </ignore-classes>
+
+    <!-- Enable string encryption (strong) -->
+    <property name="string-encryption" value="enable"/>
+    <property name="string-encryption-type" value="strong"/>
+    <property name="string-encryption-version" value="v4"/>
+
+    <!-- Enable control flow obfuscation -->
+    <property name="control-flow-obfuscation" value="enable"/>
+    <property name="extensive-flow-obfuscation" value="maximum"/>
+
+    <!-- Renaming -->
+    <property name="default-package" value="a"/>
+    <property name="force-default-package" value="disable"/>
+
+    <!-- Logging -->
+    <property name="log-file" value="${logFile}"/>
+</config>

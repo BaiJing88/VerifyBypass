@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>VerifyBypass - README</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 12px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 20px;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .version-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .info-box {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 12px 16px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 12px 16px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        ul, ol {
+            padding-left: 25px;
+        }
+        li {
+            margin: 6px 0;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VerifyBypass</h1>
+        <p>
+            <span class="version-badge">v1.1.0</span>
+            &nbsp;|&nbsp; 游戏版本: Minecraft 1.12.2 (Forge 14.23.5.2860)
+            &nbsp;|&nbsp; 适用环境: 网易版 Minecraft 1.12.2 + Baritone
+        </p>
+
+        <hr>
+
+        <h2>简介</h2>
+        <p>VerifyBypass 是一个 Forge 1.12.2 客户端 Mod，用于自动识别并点击服务器验证 GUI 中的验证码物品。支持多 OCR API 后端，可热切换。</p>
+
+        <h2>功能特性</h2>
+        <ul>
+            <li><strong>全自动验证</strong>: 检测验证 GUI → 截取验证码图片 → OCR 识别 → 自动点击对应物品 → 关闭 GUI</li>
+            <li><strong>多模型支持</strong>: 支持无限个 OCR 模型配置，通过 JSON 文件自由添加/删除</li>
+            <li><strong>实时热切换</strong>: 游戏内指令 <code>/verifybypass switch &lt;模型名&gt;</code> 即时切换后端</li>
+            <li><strong>热键开关</strong>: 按 <code>Z</code> 键快速开启/关闭 AI，关闭时 Baritone 暂停且验证被忽略</li>
+            <li><strong>延迟可调</strong>: 点击/关GUI/开背包三种延迟独立可配置（默认 50ms）</li>
+            <li><strong>PP OCR 专属优化</strong>: 对 PaddleOCR 使用 NEAREST_NEIGHBOR 超分辨率放大到 480×80，文字边缘锐利</li>
+            <li><strong>Baritone 集成</strong>: 验证期间自动 pause/resume Baritone，不打断原有任务</li>
+            <li><strong>坐标自适应</strong>: 自动适配 Windows DPI 缩放，Y 轴镜像修正，物理鼠标点击精准</li>
+        </ul>
+
+        <h2>安装</h2>
+        <ol>
+            <li>将 <code>VerifyBypass-1.0.0.jar</code> 放入 <code>.minecraft/mods/</code> 目录</li>
+            <li>确保已安装 Forge 1.12.2-14.23.5.2860</li>
+            <li>首次启动会自动生成配置文件</li>
+        </ol>
+
+        <h2>配置文件</h2>
+
+        <h3>1. Forge 主配置 <code>.minecraft/config/verifybypass.cfg</code></h3>
+        <pre><code>Enabled = true
+API_Type = "PaddleOCR"          # 当前选用的模型名称，必须与 models.json 中的 name 一致
+ClickDelayMs = 500
+TimeoutMs = 15000
+ClickButtons = false
+Debug = false</code></pre>
+
+        <h3>2. 模型配置 <code>.minecraft/config/verifybypass_models.json</code></h3>
+        <div class="info-box">
+            <strong>这是核心配置！</strong> 你可以在这里添加任意数量的 OCR 模型。
+        </div>
+        <pre><code>{
+  "models": [
+    {
+      "name": "PaddleOCR",
+      "format": "paddle",
+      "url": "https://your-paddle-ocr-api.com/layout-parsing",
+      "key": "your-token-here"
+    },
+    {
+      "name": "Kimi",
+      "format": "openai",
+      "url": "https://api.moonshot.cn/v1/chat/completions",
+      "key": "sk-xxxxxxxx",
+      "model": "kimi-k2.5",
+      "systemPrompt": "From banner, output exactly 3 words as `w1/w2/w3`. Must match List. If unreadable, missing, or unmatched, reply only `Error 1`. No extra text."
+    }
+  ]
+}</code></pre>
+
+        <h3>format 字段说明</h3>
+        <table>
+            <tr>
+                <th>format</th>
+                <th>说明</th>
+                <th>适用场景</th>
+            </tr>
+            <tr>
+                <td><code>openai</code></td>
+                <td>OpenAI 兼容格式（支持图片 vision）</td>
+                <td>Kimi、硅基流动、GPT-4V 等</td>
+            </tr>
+            <tr>
+                <td><code>paddle</code></td>
+                <td>飞桨 PaddleOCR layout-parsing</td>
+                <td>自建 PP OCR 服务</td>
+            </tr>
+            <tr>
+                <td><code>baidu</code></td>
+                <td>百度 OCR 通用文字识别</td>
+                <td>百度智能云 OCR</td>
+            </tr>
+        </table>
+
+        <h3>各 format 所需字段</h3>
+
+        <p><strong>openai</strong>:</p>
+        <ul>
+            <li><code>url</code> - API 端点</li>
+            <li><code>key</code> - API Key（Bearer Token）</li>
+            <li><code>model</code> - 模型名称</li>
+            <li><code>systemPrompt</code> - 系统提示词</li>
+        </ul>
+
+        <p><strong>paddle</strong>:</p>
+        <ul>
+            <li><code>url</code> - layout-parsing 端点</li>
+            <li><code>key</code> - API Token（放在 Authorization: token xxx 头中）</li>
+            <li>不需要 <code>model</code> 和 <code>systemPrompt</code></li>
+        </ul>
+
+        <p><strong>baidu</strong>:</p>
+        <ul>
+            <li><code>url</code> - 百度 OCR API 地址</li>
+            <li><code>key</code> - access_token</li>
+            <li>不需要 <code>model</code> 和 <code>systemPrompt</code></li>
+        </ul>
+
+        <h2>游戏内指令</h2>
+        <table>
+            <tr>
+                <th>指令</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td><code>/verifybypass switch &lt;模型名&gt;</code></td>
+                <td>切换到指定模型</td>
+            </tr>
+            <tr>
+                <td><code>/verifybypass delay [click|close|inv] [ms]</code></td>
+                <td>查看/设置各阶段延迟</td>
+            </tr>
+            <tr>
+                <td><code>/verifybypass list</code></td>
+                <td>列出所有可用模型</td>
+            </tr>
+            <tr>
+                <td><code>/verifybypass openinv</code></td>
+                <td>切换验证后自动开背包</td>
+            </tr>
+            <tr>
+                <td><code>/verifybypass status</code></td>
+                <td>查看模型、延迟、AI 状态</td>
+            </tr>
+            <tr>
+                <td><code>/verifybypass reload</code></td>
+                <td>重载配置</td>
+            </tr>
+        </table>
+
+        <h2>工作原理</h2>
+        <ol>
+            <li>检测背包/箱子 GUI 是否为验证界面（通过 Slot 数量、窗口标题、物品特征判断）</li>
+            <li>提取验证码区域图片（Slot 物品栏上方）</li>
+            <li>根据当前激活模型的 <code>format</code> 调用对应 OCR API</li>
+            <li>PP OCR 专属：图片先放大到 480×80（NEAREST_NEIGHBOR，保留硬边缘）</li>
+            <li>PP OCR 后处理：严格检测返回是否为 6 个汉字，自动格式化为 <code>XX/XX/XX</code></li>
+            <li>通过 registryPath 精确匹配物品（网易魔改 displayName 不影响）</li>
+            <li>物理鼠标点击对应物品（Y 轴镜像修正 + DPI 自适应）</li>
+            <li>成功后自动按 ESC 关闭 GUI，Baritone 恢复运行</li>
+        </ol>
+
+        <h2>版本历史</h2>
+        <h3>v1.1.0</h3>
+        <ul>
+            <li>三种延迟独立可配置（默认 50ms），指令 <code>/verifybypass delay</code></li>
+            <li>添加 Z 热键快速开关 AI</li>
+            <li>AI 关闭时 Baritone 暂停，验证 GUI 被忽略</li>
+            <li>验证成功后可选自动打开背包</li>
+            <li>默认模型改为 Kimi</li>
+        </ul>
+        <h3>v1.0.0</h3>
+        <ul>
+            <li>初始版本</li>
+            <li>支持多 OCR API（OpenAI/Kimi、PaddleOCR、BaiduOCR）</li>
+            <li>JSON 模型配置，不限个数</li>
+            <li>PP OCR 480×80 NEAREST_NEIGHBOR 超分辨率</li>
+            <li>Baritone pause/resume 集成</li>
+            <li>游戏内指令热切换</li>
+        </ul>
+
+        <hr>
+
+        <h2>注意事项</h2>
+        <div class="warning-box">
+            <strong>网易版 displayName 被魔改</strong>：本 Mod 完全基于 <code>registryPath</code> 匹配物品，不使用物品显示名。
+        </div>
+        <div class="warning-box">
+            <strong>ResourceLocation 反射</strong>：使用 SRG 名 <code>func_110623_a</code> 获取资源路径。
+        </div>
+        <div class="warning-box">
+            <strong>Kimi temperature 限制</strong>：Kimi 只支持 <code>temperature=1</code>，代码中已设置为 <code>0.1</code>（实际会被拒绝，但 Kimi 会忽略此参数）。
+        </div>
+        <div class="info-box">
+            <strong>首次启动</strong>：会自动在 <code>config/</code> 目录生成默认的 <code>verifybypass_models.json</code>。
+        </div>
+    </div>
+</body>
+</html>

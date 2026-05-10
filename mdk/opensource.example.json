@@ -1,0 +1,61 @@
+{
+  "_comment": "VerifyBypass Open-Source Config. Copy this file to config/verifybypass/opensource.json (inside your .minecraft folder) and fill in your own values. We do NOT provide any third-party API keys or services.",
+  "server": {
+    "baseUrl": "",
+    "endpoints": {
+      "activate": "/api/client/activate",
+      "verify": "/api/client/verify",
+      "heartbeat": "/api/client/heartbeat",
+      "checkClass": "/api/client/checkclass"
+    },
+    "aesKey": "",
+    "licenseFilePath": null,
+    "syncFilePath": null,
+    "connectTimeoutMs": 5000,
+    "readTimeoutMs": 5000,
+    "heartbeatIntervalMs": 1800000
+  },
+  "models": [
+    {
+      "_comment": "Example: OpenAI-compatible API (Kimi, DeepSeek, GPT, etc.)",
+      "name": "ExampleOpenAI",
+      "format": "openai",
+      "url": "https://api.example.com/v1/chat/completions",
+      "key": "sk-your-key-here",
+      "key2": "",
+      "key3": "",
+      "model": "example-model",
+      "systemPrompt": "From banner, output exactly 3 words as `w1/w2/w3`. Must match List. If unreadable, missing, or unmatched, reply only `Error 1`. No extra text.",
+      "stream": false
+    },
+    {
+      "_comment": "Example: PaddleOCR-compatible API",
+      "name": "ExamplePaddle",
+      "format": "paddle",
+      "url": "https://api.example.com/ocr",
+      "key": "your-key",
+      "key2": "",
+      "key3": "",
+      "model": null,
+      "systemPrompt": null,
+      "stream": false
+    }
+  ],
+  "ocr": {
+    "canvasWidth": 480,
+    "canvasHeight": 80,
+    "maxTokens": 4096,
+    "prompt": "<image>\n<|grounding|>OCR this image.",
+    "defaultModel": "",
+    "connectTimeoutMs": 10000,
+    "readTimeoutMs": 60000
+  },
+  "secureConfig": {
+    "fragA": null,
+    "fragB": null
+  },
+  "verifyHandler": {
+    "targetGuiClass": "wangyifan.adventureworld.client.gui.GuiCustomScreen",
+    "baritoneClass": "baritone.api.BaritoneAPI"
+  }
+}

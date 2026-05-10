@@ -1,0 +1,19 @@
+server:
+  port: 8088
+
+spring:
+  datasource:
+    url: jdbc:sqlite:C:/Users/Administrator/Desktop/750/baritone-master/mdk/verifybypass-server/verifybypass.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    database-platform: org.sqlite.hibernate.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  mvc:
+    static-path-pattern: /admin/**
+
+verifybypass:
+  admin-key: VB-Admin-DefaultKey-ChangeMe
+  jwt-secret: VerifyBypassCommercialSecretKey2024
+  aes-key: VB2024AESKey16__

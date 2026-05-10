@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ForgeGradle run
+run/
+run-client/
+run-server/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+vscode/
+
+# Maven
+verifybypass-server/target/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SQLite
+data/
+*.db
+
+# Allatori output (if different from build)
+allatori-output/
